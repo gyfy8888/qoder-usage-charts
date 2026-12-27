@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "Qoder Usage Charts - Credits 消耗统计",
+  "version": "0.1.0",
+  "description": "抓取 qoder.com 用量明细页面的 Credits 与参考费用，汇总总消耗（市场价值）并生成与官方同款的每日热力图、趋势曲线和条形图。",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://qoder.com/*",
+        "*://*.qoder.com/*",
+        "*://qoder.com.cn/*",
+        "*://*.qoder.com.cn/*"
+      ],
+      "js": ["content/sniffer.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://qoder.com/*",
+        "*://*.qoder.com/*",
+        "*://qoder.com.cn/*",
+        "*://*.qoder.com.cn/*"
+      ],
+      "js": [
+        "content/util.js",
+        "content/scrape.js",
+        "content/store.js",
+        "content/charts.js",
+        "content/panel.js",
+        "content/main.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Qoder Usage Charts"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

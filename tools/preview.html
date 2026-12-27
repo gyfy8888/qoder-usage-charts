@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Mock · qoder.com/account/usage（本地预览，不需要装插件）</title>
+<style>
+  body{font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#f7f8f9;color:#1f2937;margin:0;padding:24px 32px}
+  h2{font-size:18px}
+  .bar{display:flex;gap:10px;align-items:center;margin:14px 0}
+  .pill{border:1px solid #d6dae0;background:#fff;border-radius:6px;padding:5px 10px;font-size:13px}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
+  th,td{padding:9px 12px;border-bottom:1px solid #eef0f2;text-align:left}
+  th{color:#6b7280;font-weight:600;background:#fafbfc}
+  td.num{text-align:right}
+  .warn{background:#fff8e1;border:1px solid #ffe08a;padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="warn">这是官方用量明细页的本地仿真表格，用来在没有登录态的情况下预览插件面板与图表。真实使用时请把 <code>qoder-usage-charts/</code> 目录加载进 Chrome。</div>
+<h2>Credits 記錄</h2>
+<div class="bar">
+  <span class="pill">Dec 1, 2026 - Dec 7, 2026</span>
+  <span class="pill">1天</span><span class="pill">7天</span><span class="pill">30天</span>
+  <span class="pill">月初至今</span><span class="pill">上個月</span>
+</div>
+<p style="font-size:12px;color:#6b7280">註：Qoder IDE V0.2.11、CLI V0.1.8、JetBrains V0.5.3 及以上版本支持 Credits 用量查詢。本頁面僅統計 Qoder 配額用量。</p>
+<table>
+  <thead><tr><th>時間</th><th>客戶端</th><th>操作</th><th>模型分級</th><th>類型</th><th>Credits</th><th>參考費用</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<div class="bar"><span class="pill" id="pager">共 13 項</span><span class="pill">100 條/頁</span></div>
+
+<script src="../content/util.js"></script>
+<script src="../content/scrape.js"></script>
+<script src="../content/store.js"></script>
+<script src="../content/charts.js"></script>
+<script src="../content/panel.js"></script>
+<script src="../content/main.js"></script>
+<script>
+// 造 60 天数据：今天这批用截图里的真实数值，之前的日子随机生成，方便看热力图和曲线。
+const rows = document.getElementById('rows');
+const SAMPLE = [
+  ['22:39', 1, 1.88, 0.01], ['22:38', 2, 2.99, 0.02], ['22:21', 20, 14.53, 0.14],
+  ['22:11', 6, 5.35, 0.05], ['22:06', 4, 3.61, 0.03], ['22:03', 37, 29.00, 0.28],
+  ['22:02', 1, 0.34, 0.01], ['22:01', 5, 3.41, 0.03], ['22:01', 8, 8.01, 0.08],
+  ['21:53', 5, 2.54, 0.02], ['21:51', 6, 3.54, 0.03], ['21:51', 1, 0.79, 0.01],
+  ['21:50', 2, 1.89, 0.01]
+];
+const CLIENTS = ['Qoder', 'Qoder', 'Qoder', 'CLI', 'JetBrains'];
+const TIERS = ['經濟', '經濟', '性能', '極致'];
+const OPS = ['智能體', '智能體', '對話', '補全'];
+const pad = (n) => String(n).padStart(2, '0');
+const tr = (m, d, c, cl, op, ti, cr, co) => {
+  const r = document.createElement('tr');
+  r.innerHTML = '<td>' + m + '月' + d + '日 ' + c + '<br>' + (cr ? '' : '') + '</td>';
+  return r;
+};
+function addRow(month, day, clock, durMin, client, op, tier, credits, cost) {
+  const r = document.createElement('tr');
+  r.innerHTML =
+    '<td>' + month + '月' + day + '日 ' + clock + '<div>' + durMin + 'min</div></td>' +
+    '<td>' + client + '</td><td>' + op + '</td><td>' + tier + '</td><td>未計費</td>' +
+    '<td class="num">' + credits.toFixed(2) + '<div>0.00</div></td>' +
+    '<td class="num">$' + cost.toFixed(2) + '<div>0.00</div></td>';
+  rows.appendChild(r);
+}
+const now = new Date();
+SAMPLE.forEach(([clock, dur, cr, co]) => addRow(now.getMonth() + 1, now.getDate(), clock, dur, 'Qoder', '智能體', '經濟', cr, co));
+let seed = 7;
+const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+for (let back = 1; back <= 58; back++) {
+  const d = new Date(now);
+  d.setDate(d.getDate() - back);
+  if (d.getDay() === 0 && back % 2) continue; // 制造一些空白天
+  const n = 2 + Math.floor(rnd() * 9);
+  for (let i = 0; i < n; i++) {
+    const cr = Math.round((0.4 + rnd() * 26) * 100) / 100;
+    addRow(d.getMonth() + 1, d.getDate(), pad(9 + Math.floor(rnd() * 13)) + ':' + pad(Math.floor(rnd() * 60)),
+      1 + Math.floor(rnd() * 40), CLIENTS[Math.floor(rnd() * CLIENTS.length)], OPS[Math.floor(rnd() * OPS.length)],
+      TIERS[Math.floor(rnd() * TIERS.length)], cr, Math.round(cr * 0.0092 * 100) / 100);
+  }
+}
+document.getElementById('pager').textContent = '共 ' + rows.children.length + ' 項';
+
+// 自动打开面板；#heatmap 之类指定标签页，#hud 只看 mini 面板，?theme=light 切浅色玻璃
+(function () {
+  const parts = (location.hash || '').replace('#', '').split('-');
+  const want = parts[0] || 'overview';
+  const theme = (location.search.match(/theme=(\w+)/) || [])[1] || 'dark';
+  const t = setInterval(() => {
+    if (!window.__QUC_READY__ || !QUC.panel) return;
+    clearInterval(t);
+    QUC.panel.setTheme(theme);
+    if (want === 'hud') { QUC.panel.toggle(false); return; }
+    QUC.panel.open();
+    QUC.state.tab = want;
+    QUC.renderPanel();
+    const ceil = (location.search.match(/ceil=(\w+)/) || [])[1];
+    if (ceil) QUC.panel.setCeil(/^(1e8|inf|custom|plan)$/.test(ceil) ? ceil : 'plan');
+    QUC.panel.syncQuota(true);
+  }, 200);
+})();
+</script>
+</body>
+</html>

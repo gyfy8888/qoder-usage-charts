@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<!--
+  配额卡回归测试：把真实保存页里「訂閱席位的資源 / 資源套件」两张卡的原始 DOM（含 role=progressbar 的
+  aria-label、currentUsage/totalQuota/usageSuffix/rightNode、statCard、refreshDate）原样搬进来，
+  验证 QUC.scrape.quota() 读到的数字，以及我们的增强卡是否插在了配额卡之后、热力图之前。
+  运行：node tools/test-quota.mjs
+-->
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>quota fixture</title>
+<style>
+  body{margin:0;background:#0b1020;color:#e9f1fb;font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  main{max-width:1000px;margin:0 auto;padding:24px}
+  .pageHeader--oxHmuOu h3{font-size:20px;margin:0 0 14px}
+  .ant-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .title--jICfET9{font-size:15px;font-weight:700}
+  .description--VkceprA{font-size:12px;color:rgba(206,222,240,.55);margin-top:3px}
+  .usageStats{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px}
+  .usageText{font-size:22px;font-weight:700}.totalQuota{font-size:13px;color:rgba(206,222,240,.6)}
+  .usageSuffix{display:inline;font-size:11px;color:rgba(206,222,240,.45)}
+  .usageLeft{font-size:12px;color:rgba(206,222,240,.6)}
+  .ant-progress-outer{height:6px;background:rgba(255,255,255,.08);border-radius:6px}
+  .ant-progress-bg{height:6px;width:1%;background:#2ee6b6;border-radius:6px}
+  .statCardWithBackground{display:inline-block;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;margin-right:10px}
+  .statTitle{font-size:11px;color:rgba(206,222,240,.55)}.statValue{font-size:18px;font-weight:700;margin-top:4px}
+  .ant-alert-message{font-size:12px;color:rgba(206,222,240,.6)}
+  #out{white-space:pre-wrap;font-size:11px;color:#6f7f95;margin-top:30px;max-height:120px;overflow:hidden}
+</style></head>
+<body><div class="ant-layout"><main class="ant-layout-content">
+<div class="usageContainer--VNQcTPc">
+  <div class="pageHeader--oxHmuOu"><div><h3>用量明細</h3></div></div>
+  <div class="ant-card ant-card-bordered undefined baseCard--rC_G5AG   css-var-"><div class="ant-card-body"><div class="cardHeader--pEiu8Xn cardHeader"><div><div class="title--jICfET9">訂閱席位的資源</div><div class="description--VkceprA"><div>當前計劃的月度配額與使用方式（將於 <span class="refreshDate--ti8yIV_"><span class="qoderTime--zpUX7xZ  ">2027年1月7日 16:10:49</span></span> 重新整理配額）。</div></div></div></div><div><div class="usageInfo--DnkF2pY"><div class="progressWrapper--crxxvK9  " role="progressbar" aria-label="进度：2 / 2,970，已完成 1%" aria-valuenow="1" aria-valuemin="0" aria-valuemax="100"><div class="usageStats--sflxRj9"><span class="ant-typography usageText--DQwLJNg css-var-"><span class="currentUsage--FgSL25f">2</span><span class="totalQuota--s1Md5pW">&nbsp;/&nbsp;2,970<div class="usageSuffix--xhPGrPE">(已使用 1%)</div><span class="proratedTagWrapper--WaBTsB9" aria-describedby="rc_unique_247"><svg></svg></span></span></span><span class="ant-typography usageLeft--lLsVeq7 css-var-"><div class="rightNode--EtG2_Ef"><span>剩餘</span> 2,968</div></span></div><div class="progressContainer--IFlSiWZ"><div class="ant-progress ant-progress-status-normal ant-progress-line ant-progress-line-align-end ant-progress-line-position-outer ant-progress-default progressBar--jWNHM8S css-var-" role="progressbar" aria-valuenow="1" aria-valuemin="0" aria-valuemax="100"><div class="ant-progress-outer"><div class="ant-progress-inner"><div class="ant-progress-bg ant-progress-bg-outer"></div></div></div></div></div></div></div></div></div></div><div class="ant-card ant-card-bordered undefined baseCard--rC_G5AG   css-var-"><div class="ant-card-body"><div class="cardHeader--pEiu8Xn cardHeader"><div><div class="title--jICfET9">資源套件</div><div class="description--VkceprA">由組織統一購買，供團隊成員共用使用的資源集區。<a href="https://docs.qoder.com/account/teams/shared-add-on-credits" class="qoderLink--ru5IIAE qoderLinkPrimary--izrPgtj qoderLinkNoUnderline--r61IbYy" target="_blank">了解更多</a></div></div></div><div><div class="numberCardContainer--lW9HVVC"><div class="numberCardContainer--hc56SMW undefined"><div class="statCardWithBackground--IrWnAeB statCard--pAWwiK1"><div class="statHeader--gfViwoz"><div class="statIndicator--MQZgQ7u"></div><div class="statTitle--QlT_p7b">當月周期已用量</div></div><div class="statValue--qWU_NFb statValueNormal--EF0sfQQ"><div class="currentUsageValue--BqoddkE">0</div></div></div><div class="statCardWithBackground--IrWnAeB statCard--pAWwiK1"><div class="statHeader--gfViwoz"><div class="statIndicator--MQZgQ7u"></div><div class="statTitle--QlT_p7b"><span class="cap--YX4zibs">可用限額<svg></svg></span></div></div><div class="statValue--qWU_NFb statValueNormal--EF0sfQQ"><div class="capValue--NNnOYdA">-</div></div></div></div><div data-show="true" class="ant-alert ant-alert-info qoderAlert--Mm5keF1 alert--HKLY4en css-var-" role="alert"><span role="img" aria-label="info-circle" class="anticon anticon-info-circle ant-alert-icon"><svg></svg></span><div class="ant-alert-content"><div class="ant-alert-message">暫無可用的共用資源包。管理員可在組織用量頁面購買更多資源套件</div></div></div></div></div></div></div>
+  <div class="ant-card heatmapCard--IS9Qm4W baseCard--rC_G5AG"><div class="ant-card-body">
+    <div class="cardHeader--pEiu8Xn"><div><div class="title--jICfET9">Credits 消耗熱力圖</div></div></div>
+  </div></div>
+</div>
+</main></div>
+<pre id="out"></pre>
+<script src="../content/util.js"></script>
+<script src="../content/scrape.js"></script>
+<script>
+// 最小 chrome.storage.local 替身（夹具在 file:// 下没有扩展环境），用来验证 quotaCeil 真的落盘了。
+// 必须在 store.js 之前注入：store.js 在加载时就判定 hasChrome。
+globalThis.chrome = {
+  storage: { local: (function () {
+    const db = {};
+    return {
+      get: async function (k) {
+        if (Array.isArray(k)) { const o = {}; for (const x of k) if (x in db) o[x] = db[x]; return o; }
+        const o = {}; if (k in db) o[k] = db[k]; return o;
+      },
+      set: async function (obj) { Object.assign(db, JSON.parse(JSON.stringify(obj))); },
+      remove: async function (ks) { (Array.isArray(ks) ? ks : [ks]).forEach((x) => { delete db[x]; }); }
+    };
+  })() },
+  runtime: {}
+};
+</script>
+<script src="../content/store.js"></script>
+<script src="../content/charts.js"></script>
+<script src="../content/panel.js"></script>
+<script>
+(async () => {
+  const say = (o) => { document.getElementById("out").textContent = "@@JS" + "ON:" + JSON.stringify(o) + "@@E" + "ND"; };
+  try {
+    await QUC.panel.mount();
+    QUC.panel.syncQuota(true);
+    const cards = QUC.panel.quota();
+    const seat = cards.find((c) => /席位/.test(c.title));
+    const pack = cards.find((c) => /資源套件|资源套件/.test(c.title));
+    const ours = document.getElementById("quc-page-card");
+    const kids = Array.from(document.querySelector("[class^=usageContainer]").children).map((n) =>
+      n.id || (n.querySelector("[class*=title--]") || {}).textContent || n.tagName);
+    // 造几条本地明细，验证「我们的」区块的数字
+    await QUC.store.merge([
+      { ts: new Date(2026, 11, 7, 22, 39).getTime(), credits: 1.88, creditsBilled: 0, cost: 0.01, costBilled: 0, client: "Qoder", op: "智能體", tier: "經濟", billType: "未計費", durationMin: 1, dateKey: "2026-12-07", hour: 22, id: "a" },
+      { ts: new Date(2026, 11, 7, 22, 21).getTime(), credits: 14.53, creditsBilled: 0, cost: 0.14, costBilled: 0, client: "Qoder", op: "智能體", tier: "經濟", billType: "未計費", durationMin: 20, dateKey: "2026-12-07", hour: 22, id: "b" },
+      { ts: new Date(2026, 11, 5, 9, 10).getTime(), credits: 5, creditsBilled: 5, cost: 0.05, costBilled: 0.05, client: "Qoder CLI", op: "終端", tier: "高級", billType: "計費", durationMin: 3, dateKey: "2026-12-05", hour: 9, id: "c" }
+    ]);
+    await QUC.reloadRecords();
+    if (location.hash === "#light") { QUC.panel.setTheme("light"); document.body.style.background = "#e9eef7"; document.body.style.color = "#0f172a"; }
+    else if (location.hash === "#dark") QUC.panel.setTheme("dark");
+    QUC.panel.syncQuota(true);
+    const defaultMode = (QUC.panel.ceil() || {}).mode;
+    QUC.panel.setCeil("plan");
+    QUC.panel.syncQuota(true);
+    const txt = ours ? ours.innerText : "";
+    const h1 = ours ? ours.innerHTML : "";
+    QUC.panel.syncQuota(true);
+    const again = document.getElementById("quc-page-card");
+    const stable = !!again && again === ours && again.innerHTML === h1;
+
+    // 反例：把席位卡改成用户真实页面上「撑满」的样子 2,970 / 2,970 已使用 100% 剩餘 0
+    const wrapEl = document.querySelector("[class^=progressWrapper]");
+    wrapEl.setAttribute("aria-label", "进度：2,970 / 2,970，已完成 100%");
+    wrapEl.querySelector("[class^=currentUsage]").textContent = "2,970";
+    wrapEl.querySelector("[class^=totalQuota]").innerHTML = "&nbsp;/&nbsp;2,970<div class=\"usageSuffix--xhPGrPE\">(已使用 100%)</div>";
+    wrapEl.querySelector("[class^=rightNode]").innerHTML = "<span>剩餘</span> 0";
+    QUC.panel.syncQuota(true);
+    const flat = (s) => String(s || "").replace(/[ \t]+/g, " ");
+    const hudText = () => {
+      const host = document.getElementById("quc-root");
+      const n = host && host.shadowRoot && host.shadowRoot.querySelector(".quota .qt");
+      return n ? flat(n.textContent).trim() : "";
+    };
+    // 面板「概览」里的那份带官方配额对照（official=true），和注入页的那份（official=false）分开验
+    const panelTxt = () => {
+      const host = document.getElementById("quc-root");
+      const n = host && host.shadowRoot && host.shadowRoot.querySelector(".quc-quotacard");
+      return n ? flat(n.innerText || n.textContent || "") : "";
+    };
+    const cardTxt = () => (document.getElementById("quc-page-card") || {}).innerText || "";
+    const pegBar = (QUC.panel.quota()[0].bars[0] || {});
+    const tPegged = cardTxt();
+    QUC.panel.open();
+    QUC.state.tab = "overview";
+    QUC.renderPanel();
+    const pPegged = panelTxt();
+    const pCount = (document.getElementById("quc-root").shadowRoot.querySelectorAll(".quc-quotacard") || []).length;
+
+    QUC.panel.setCeil("1e8");
+    const t1e8 = cardTxt();
+    const p1e8 = panelTxt();
+    const hud1e8 = hudText();
+    QUC.panel.setCeil("inf");
+    const tInf = cardTxt();
+    QUC.panel.setCeil("custom", 50000);
+    const tCustom = cardTxt();
+    await new Promise((r) => setTimeout(r, 60));
+    const metaCustom = ((await QUC.store.getMeta()) || {}).quotaCeil || null;
+    const hasInput = !!document.querySelector("#quc-page-card [data-ceil-input]");
+    const inputVal = hasInput ? document.querySelector("#quc-page-card [data-ceil-input]").value : null;
+    QUC.panel.setCeil("custom", 1000);
+    // 页卡不再抄官方席位行，「小分母撑爆」的官方反例放到面板概览（official=true）里验
+    const tOverPanel = panelTxt();
+    QUC.panel.setCeil("custom", 5);
+    const tOver = cardTxt();
+    QUC.panel.setCeil("plan");
+    const tPlan = cardTxt();
+    await new Promise((r) => setTimeout(r, 60));
+    const metaPlan = ((await QUC.store.getMeta()) || {}).quotaCeil || null;
+    const afterNode = document.getElementById("quc-page-card");
+
+    const ag = QUC.aggregate(QUC.state.records);
+    const clientSum = Math.round(ag.byClient.reduce((a, c) => a + c.credits, 0) * 100) / 100;
+    const hudPlan = hudText();
+    // 截图用：?c=1e8 / ?c=inf / ?c=custom 直接看不同口径的成品
+    const cMatch = location.search.match(/[?&]c=([a-z0-9]+)/i);
+    if (cMatch) QUC.panel.setCeil(/^(1e8|inf|custom|plan)$/.test(cMatch[1].toLowerCase()) ? cMatch[1].toLowerCase() : 'plan');
+
+    if (location.search.indexOf("p=0") >= 0) QUC.panel.toggle(false);
+    if (location.search.indexOf("s=1") >= 0 && ours) { ours.scrollIntoView(true); window.scrollBy(0, -16); }
+    say({
+      cardCount: cards.length,
+      quotaErr: QUC.state.quotaErr || null,
+      pinErr: QUC.state.pinErr || null,
+      domCards: document.querySelectorAll('.ant-card').length,
+      domBars: document.querySelectorAll('[role="progressbar"]').length,
+      titles: cards.map((c) => c.title),
+      seat: seat && { title: seat.title, bars: seat.bars, refresh: seat.refresh },
+      pack: pack && { title: pack.title, stats: pack.stats, note: pack.note },
+      injected: !!ours,
+      stable: stable,
+      order: kids,
+      totals: { credits: Math.round(ag.totals.credits * 100) / 100, cost: Math.round(ag.totals.cost * 100) / 100, billed: ag.totals.billed, billedCredits: ag.totals.billedCredits, n: ag.totals.n, freeN: ag.totals.freeN },
+      clientSum: clientSum,
+      clientNames: ag.byClient.map((c) => c.name),
+      pegged: { used: pegBar.used, total: pegBar.total, pct: pegBar.pct, remain: pegBar.remain, text: flat(tPegged).slice(0, 760) },
+      ceil1e8: flat(t1e8).slice(0, 760),
+      panelPegged: pPegged.slice(0, 900),
+      panel1e8: p1e8.slice(0, 900),
+      panelCardCount: pCount,
+      ceilInf: flat(tInf).slice(0, 760),
+      ceilCustom: flat(tCustom).slice(0, 760),
+      ceilOver: flat(tOver).slice(0, 760),
+      ceilOverPanel: flat(tOverPanel).slice(0, 1400),
+      ceilPlanBack: flat(tPlan).slice(0, 760),
+      hasInput: hasInput,
+      inputVal: inputVal,
+      sameNode: !!ours && afterNode === ours,
+      ceilMode: (QUC.panel.ceil() || {}).mode,
+      defaultMode: defaultMode,
+      ceilMeta: metaCustom,
+      planMeta: metaPlan,
+      hudText: hudPlan,
+      hud1e8: hud1e8,
+      cardText: txt.replace(/[ \t]+/g, " ").slice(0, 1400)
+    });
+  } catch (e) { say({ err: String(e && e.message ? e.message : e), stack: String(e && e.stack ? e.stack : e).split(String.fromCharCode(10)).slice(0, 4) }); }
+})();
+</script>
+</body></html>

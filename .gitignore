@@ -1,0 +1,13 @@
+# 无依赖，本仓库不需要 npm install；node_modules 只是误建时兜底
+node_modules/
+
+# 回归截图与本地临时产物
+tools/.shots/
+*.log
+
+# 编辑器 / 系统垃圾
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

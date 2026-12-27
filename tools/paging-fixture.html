@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<!--
+  分页采集回归测试：复刻官方用量明细页的 AntD 结构（measure 行、图标化的「下一頁」、100 條/頁 下拉、共 N 項），
+  共 250 条明细 / 每页 100 条 / 3 页，驱动 panel.js 里真实的「翻完当前范围」按钮走完全部页。
+  运行：node tools/test-paging.mjs   （或手动用 headless Chrome --dump-dom 打开本页）
+-->
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><title>paging fixture</title></head>
+<body>
+<div class="ant-layout"><main>
+  <h2>用量明細</h2>
+  <div class="ant-table-wrapper">
+    <table class="ant-table-table">
+      <thead class="ant-table-thead"><tr>
+        <th class="ant-table-cell ant-table-cell-fix-left ant-table-cell-fix-left-last" style="position: sticky; left: 0px;">時間</th>
+        <th class="ant-table-cell">客戶端</th><th class="ant-table-cell">操作</th>
+        <th class="ant-table-cell">模型分級</th><th class="ant-table-cell">類型</th>
+        <th class="ant-table-cell ant-table-cell-fix-right ant-table-cell-fix-right-first" style="text-align: right;">Credits</th>
+        <th class="ant-table-cell ant-table-cell-fix-right" style="text-align: right;">參考費用</th>
+      </tr></thead>
+      <tbody class="ant-table-tbody" id="tbody"></tbody>
+    </table>
+  </div>
+  <ul class="ant-pagination ant-pagination-end" id="pager"></ul>
+</main></div>
+
+<pre id="out"></pre>
+<script src="../content/util.js"></script>
+<script src="../content/scrape.js"></script>
+<script src="../content/store.js"></script>
+<script src="../content/charts.js"></script>
+<script src="../content/panel.js"></script>
+<script>
+const TOTAL = 250, PAGE_SIZE = 100;
+const CLIENTS = ['Qoder', 'CLI', 'JetBrains', 'QoderWake'];
+const OPS = ['智能體', '對話', '補全'];
+const TIERS = ['經濟', '性能', '極致'];
+const rows = [];
+for (let i = 0; i < TOTAL; i++) {
+  const d = new Date(2026, 11, 7, 23, (i * 7) % 60);
+  d.setDate(d.getDate() - Math.floor((i * 7) / 1440));
+  rows.push({
+    ts: d, client: CLIENTS[i % CLIENTS.length], op: OPS[i % OPS.length], tier: TIERS[i % TIERS.length],
+    bill: i % 9 === 0 ? '已計費' : '未計費',
+    credits: +(0.5 + (i % 37) * 0.73).toFixed(2),
+    cost: +(0.005 + (i % 37) * 0.0073).toFixed(2)
+  });
+}
+let page = 1, size = PAGE_SIZE;
+
+function icon(name) {
+  return '<span role="img" aria-label="' + name + '" class="anticon anticon-' + name + '">' +
+    '<svg viewBox="64 64 896 896" data-icon="' + name + '" width="1em" height="1em" fill="currentColor" aria-hidden="true">' +
+    '<path d="M724 218v-77c0-7-8-10-13-6L260 487a32 32 0 000 50l451 352c5 4 13 0 13-6v-78c0-5-2-9-6-12L358 512l360-281c4-3 6-8 6-13z"></path></svg></span>';
+}
+function render() {
+  const pages = Math.ceil(TOTAL / size);
+  if (page > pages) page = pages;
+  const tb = document.getElementById('tbody');
+  const measure = '<tr aria-hidden="true" class="ant-table-measure-row" style="height:0;font-size:0">' +
+    '<td style="padding:0;border:0;height:0"><div style="height:0;overflow:hidden">&nbsp;</div></td>'.repeat(7) + '</tr>';
+  tb.innerHTML = measure + rows.slice((page - 1) * size, page * size).map((r, i) => {
+    const day = (r.ts.getMonth() + 1) + '月' + r.ts.getDate() + '日';
+    const hm = String(r.ts.getHours()).padStart(2, '0') + ':' + String(r.ts.getMinutes()).padStart(2, '0');
+    const costTxt = r.cost < 0.01 ? '&lt;$0.01' : '$' + r.cost.toFixed(2);
+    return '<tr aria-rowindex="' + (i + 1) + '" role="row" class="ant-table-row" data-row-key="' + r.ts.getTime() + '">' +
+      '<td class="ant-table-cell ant-table-cell-fix-left"><span class="timeCell"><span class="qoderTime">' + day + ' ' + hm +
+      '</span><span class="durationPill">' + (1 + (i % 30)) + 'min</span></span></td>' +
+      '<td class="ant-table-cell"><div>' + r.client + '</div></td>' +
+      '<td class="ant-table-cell"><div>' + r.op + '</div></td>' +
+      '<td class="ant-table-cell"><div>' + r.tier + '</div></td>' +
+      '<td class="ant-table-cell">' + r.bill + '</td>' +
+      '<td class="ant-table-cell ant-table-cell-fix-right"><span class="discountedAmount"><span class="discountOriginal">' +
+      r.credits.toFixed(2) + '</span><span>/</span><span>0.00</span></span></td>' +
+      '<td class="ant-table-cell ant-table-cell-fix-right"><span class="discountedAmount"><span class="discountOriginal">' +
+      costTxt + '</span><span>/</span><span>0.00</span></span></td></tr>';
+  }).join('');
+
+  const prevOff = page <= 1 ? ' ant-pagination-disabled' : '';
+  const nextOff = page >= pages ? ' ant-pagination-disabled' : '';
+  document.getElementById('pager').innerHTML =
+    '<li class="ant-pagination-total-text">共 ' + TOTAL + ' 項</li>' +
+    '<li title="上一頁" class="ant-pagination-prev' + prevOff + '" aria-disabled="' + page + '">' +
+    '<button class="ant-pagination-item-link" type="button"' + (page <= 1 ? ' disabled' : '') + '>' + icon('left') + '</button></li>' +
+    Array.from({ length: pages }, (_, k) => k + 1).map((n) =>
+      '<li title="' + n + '" class="ant-pagination-item ant-pagination-item-' + n + (n === page ? ' ant-pagination-item-active' : '') +
+      '" tabindex="0"><a rel="nofollow">' + n + '</a></li>').join('') +
+    '<li title="下一頁" class="ant-pagination-next' + nextOff + '" aria-disabled="' + (page >= pages) + '">' +
+    '<button class="ant-pagination-item-link" type="button"' + (page >= pages ? ' disabled' : '') + '>' + icon('right') + '</button></li>' +
+    '<li class="ant-pagination-options"><div class="ant-select ant-pagination-options-size-changer">' +
+    '<div class="ant-select-selector"><span class="ant-select-selection-wrap">' +
+    '<span class="ant-select-selection-item" title="' + size + ' 條/頁">' + size + ' 條/頁</span></span></div>' +
+    '<span class="ant-select-arrow">' + icon('down') + '</span></div></li>';
+
+  document.querySelectorAll('.ant-pagination-item').forEach((li) => {
+    li.addEventListener('click', () => { page = parseInt(li.getAttribute('title'), 10); render(); });
+  });
+  const nx = document.querySelector('.ant-pagination-next');
+  if (page < pages) nx.addEventListener('click', () => { page++; render(); });
+  const pf = document.querySelector('.ant-pagination-prev');
+  if (page > 1) pf.addEventListener('click', () => { page--; render(); });
+  const sc = document.querySelector('.ant-pagination-options-size-changer');
+  sc.addEventListener('click', () => {
+    const dd = document.createElement('div');
+    dd.className = 'ant-select-dropdown';
+    dd.innerHTML = [10, 20, 50, 100].map((v) =>
+      '<div class="ant-select-item ant-select-item-option" title="' + v + ' 條/頁"><div>' + v + ' 條/頁</div></div>').join('');
+    document.body.appendChild(dd);
+    dd.querySelectorAll('.ant-select-item-option').forEach((o) => {
+      o.addEventListener('click', (e) => { e.stopPropagation(); size = parseInt(o.getAttribute('title'), 10); dd.remove(); render(); });
+    });
+  });
+}
+render();
+</script>
+<script>
+// 驱动 panel.js 里真实的「翻完当前范围」按钮，跑完后把结论写进 #out
+(async () => {
+  const say = (o) => { document.getElementById('out').textContent = '@@JSON:' + JSON.stringify(o) + '@@END'; };
+  try {
+    await QUC.panel.mount();
+    QUC.panel.open();
+    QUC.state.tab = 'collect';
+    QUC.renderPanel();
+    const hostEl = document.getElementById('quc-root');
+    const root = hostEl && hostEl.shadowRoot;
+    if (!root) return say({ err: 'no shadow root' });
+    const btns = Array.from(root.querySelectorAll('button.quc-btn'));
+    const target = btns.find((b) => /翻完当前范围/.test(b.textContent));
+    if (!target) return say({ err: 'button not found', btns: btns.map((b) => b.textContent) });
+    const probe = QUC.scrape.pageState();
+    const nextAtStart = !!QUC.scrape.nextPageButton();
+    target.click();
+    const logEl = () => { const l = root.querySelector('.quc-log'); return l ? l.textContent : ''; };
+    const t0 = Date.now();
+    while (Date.now() - t0 < 60000) {
+      await new Promise((r) => setTimeout(r, 400));
+      if (/已到最后一页|停止|⚠/.test(logEl())) break;
+    }
+    const recs = await QUC.store.load();
+    const log = logEl();
+    say({
+      pageStateBeforeClick: probe,
+      stored: recs.length,
+      pageCount: (log.match(/第 \d+ 页/g) || []).length,
+      lastLines: log.split('\n').slice(-3),
+      nextAtStart,
+      nextAtEnd: !!QUC.scrape.nextPageButton()
+    });
+  } catch (e) { say({ err: String(e && e.message ? e.message : e), stack: e && e.stack ? String(e.stack).split('\n').slice(0, 3) : null }); }
+})();
+</script>
+</body></html>

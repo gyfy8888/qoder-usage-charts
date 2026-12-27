@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body{width:320px;margin:0;font:12px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:#f7f8f9;color:#1f2937}
+  .hd{padding:10px 12px;background:#fff;border-bottom:1px solid #e6e8eb;font-weight:700;font-size:13px}
+  .hd span{display:block;font-weight:400;color:#6b7280;font-size:11px;margin-top:2px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+  .c{background:#fff;border:1px solid #e6e8eb;border-radius:8px;padding:8px 10px}
+  .k{color:#6b7280;font-size:11px}
+  .v{font-size:16px;font-weight:700;margin-top:2px}
+  .v.g{color:#1b8457}.v.b{color:#2563eb}
+  .row{display:flex;gap:8px;padding:0 12px 12px}
+  button{flex:1;border:1px solid #d6dae0;background:#fff;border-radius:6px;padding:7px;font:12px inherit;cursor:pointer;font-family:inherit}
+  button.pri{background:#22a06b;border-color:#22a06b;color:#fff}
+  .foot{padding:0 12px 12px;color:#6b7280;font-size:11px}
+</style>
+</head>
+<body>
+  <div class="hd">Qoder Credits 用量<span id="meta">正在读取本地数据…</span></div>
+  <div class="grid">
+    <div class="c"><div class="k">Credits 合计</div><div class="v g" id="credits">-</div></div>
+    <div class="c"><div class="k">参考费用（市场价值）</div><div class="v b" id="cost">-</div></div>
+    <div class="c"><div class="k">实际计费</div><div class="v" id="billed">-</div></div>
+    <div class="c"><div class="k">近 7 天 Credits</div><div class="v" id="week">-</div></div>
+  </div>
+  <div class="row">
+    <button class="pri" id="open">打开用量页</button>
+    <button id="panel">显示图表面板</button>
+  </div>
+  <div class="row">
+    <button id="grab">抓取当前页</button>
+  </div>
+  <div class="foot" id="tip">图表面板在 qoder.com 的用量明细页里，按 Alt+U 也能开关。</div>
+  <script src="content/util.js"></script>
+  <script src="content/store.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
